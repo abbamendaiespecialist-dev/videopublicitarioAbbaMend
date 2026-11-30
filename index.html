@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Flujo Completo Sin Repetición + Servicios IA</title>
+  <title>AbbaMend Promo 4K — Robot Lateral + Logo Inferior + Servicios IA</title>
   <style>
     body {
       margin: 0;
@@ -35,7 +35,7 @@
     #waCtaOverlay {
       position: absolute;
       left: 50%;
-      top: 93.5%;
+      top: 93.2%;
       transform: translate(-50%, -50%);
       width: 84%;
       padding: 13px 18px;
@@ -205,43 +205,157 @@
 
     function drawVisiblePhoneBadge(cx, cy, sec) {
       const pulse = 1 + Math.sin(sec * 3.6) * 0.02;
-      const pillW = 700;
-      const pillH = 72;
+      const pillW = 690;
+      const pillH = 74;
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.scale(pulse, pulse);
-      roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 36, '#0f172a', '#10b981', 3);
+      roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 37, '#0f172a', '#10b981', 3);
       drawTextBlock(
         `WhatsApp / Tel: ${DISPLAY_PHONE}`,
         0,
         11,
         pillW - 44,
         34,
-        '900 30px system-ui',
+        '900 31px system-ui',
         '#34d399',
         'center'
       );
       ctx.restore();
     }
 
-    // FASE 1 y 2: Teléfono mostrando Menú Digital (0s - 8.5s) y Fidelización (8.5s - 16.5s) sin repetirse
-    function drawAppShowcaseScene(sec, phase) {
-      drawTextBlock(
-        phase === 'menu'
-          ? 'Paso 1: El cliente pide en el menú digital y suma puntos'
-          : 'Paso 2: Acumula puntos y desbloquea su premio gratis',
-        540, 174, 990, 44, '900 39px system-ui', '#ffffff', 'center'
-      );
-
-      const x = 128;
-      const w = 824;
-      const y = 248;
-      const h = 1120;
+    // Logo inferior grande, centrado y moviéndose
+    function drawAnimatedBottomLogo(cx, cy, sec) {
+      const floatY = Math.sin(sec * 3.8) * 9;
+      const swayX = Math.cos(sec * 2.2) * 7;
+      const pulseScale = 1 + Math.sin(sec * 4.5) * 0.045;
 
       ctx.save();
+      ctx.translate(cx + swayX, cy + floatY);
+      ctx.scale(pulseScale, pulseScale);
+      drawLogoFitted(0, 0, 500, 210, null, 46);
+      ctx.restore();
+    }
+
+    // Robot lateral con el logo de AbbaMend sobre su cabeza
+    function drawActiveRobot(cx, cy, sec, scale = 0.56, targetScreenX = 240, targetScreenY = 850) {
+      const walkX = Math.sin(sec * 2.2) * 10;
+      const bounceY = Math.abs(Math.sin(sec * 4.4)) * -7;
+      const legSwing = Math.sin(sec * 4.4) * 0.30;
+      const headTurn = Math.sin(sec * 2.8) * 0.14;
+      const blink = (sec % 3.0) > 2.84;
+
+      const rx = cx + walkX;
+      const ry = cy + bounceY;
+
+      const logoAboveY = ry - 275 * scale + Math.sin(sec * 3.5) * 4;
+      drawLogoFitted(rx + 18, logoAboveY, 330 * scale, 190 * scale, null, 30);
+
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(scale, scale);
+
+      const shadow = ctx.createRadialGradient(0, 235, 8, 0, 235, 130);
+      shadow.addColorStop(0, 'rgba(6, 182, 212, 0.45)');
+      shadow.addColorStop(1, 'rgba(6, 182, 212, 0)');
+      ctx.fillStyle = shadow;
+      ctx.beginPath();
+      ctx.ellipse(0, 235, 130, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(-46, 105);
+      ctx.rotate(legSwing);
+      roundRect(-18, 0, 36, 95, 16, '#e2e8f0', '#94a3b8', 2.5);
+      roundRect(-24, 86, 54, 34, 14, '#0284c7');
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(46, 105);
+      ctx.rotate(-legSwing);
+      roundRect(-18, 0, 36, 95, 16, '#e2e8f0', '#94a3b8', 2.5);
+      roundRect(-24, 86, 54, 34, 14, '#0284c7');
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(-86, 12);
+      ctx.rotate(-0.55 + Math.sin(sec * 6) * 0.25);
+      roundRect(-14, 0, 28, 76, 14, '#f8fafc', '#94a3b8', 2.5);
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(0, 82, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      const torsoGrad = ctx.createLinearGradient(-84, -15, 84, 120);
+      torsoGrad.addColorStop(0, '#ffffff');
+      torsoGrad.addColorStop(1, '#cbd5e1');
+      roundRect(-84, -15, 168, 132, 44, torsoGrad, '#94a3b8', 3);
+
+      roundRect(-36, 22, 72, 54, 16, '#0f172a', '#22d3ee', 2.5);
+      drawTextBlock('AM', 0, 58, 66, 28, '900 26px system-ui', '#22d3ee', 'center');
+
+      ctx.save();
+      ctx.translate(0, -95);
+      ctx.rotate(headTurn);
+
+      const headGrad = ctx.createLinearGradient(-66, -62, 66, 36);
+      headGrad.addColorStop(0, '#ffffff');
+      headGrad.addColorStop(1, '#cbd5e1');
+      roundRect(-66, -62, 132, 98, 42, headGrad, '#94a3b8', 3);
+
+      roundRect(-48, -36, 96, 46, 20, '#090d16');
+      if (blink) {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(-30, -13);
+        ctx.lineTo(-10, -13);
+        ctx.moveTo(10, -13);
+        ctx.lineTo(30, -13);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#22d3ee';
+        ctx.beginPath();
+        ctx.arc(-20, -13, 10, 0, Math.PI * 2);
+        ctx.arc(20, -13, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(82, 16);
+      const reachAngle = -0.25 + Math.sin(sec * 4.2) * 0.16;
+      ctx.rotate(reachAngle);
+      roundRect(0, -12, 118, 26, 13, '#f8fafc', '#94a3b8', 2.5);
+      ctx.fillStyle = '#22d3ee';
+      ctx.beginPath();
+      ctx.arc(124, 1, 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.restore();
+
+      const handWorldX = rx + 175 * scale;
+      const handWorldY = ry + 10 * scale;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+      ctx.setLineDash([10, 10]);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(handWorldX, handWorldY);
+      ctx.lineTo(targetScreenX, targetScreenY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAppScreen(x, y, w, h, sec, mode = 'menu') {
+      ctx.save();
+
       roundRect(x - 24, y - 24, w + 48, h + 48, 56, '#111827', '#38bdf8', 5);
       roundRect(x - 10, y - 10, w + 20, h + 20, 44, '#030712', '#1e293b', 2);
+
       roundRect(x, y, w, h, 36, '#faf5ef');
       ctx.clip();
 
@@ -249,7 +363,7 @@
       const notchH = 24;
       roundRect(x + w / 2 - notchW / 2, y + 6, notchW, notchH, 12, '#111827');
 
-      const topH = Math.round(h * 0.112);
+      const topH = Math.round(h * 0.115);
       roundRect(x, y, w, topH, 0, '#2c1810');
 
       const rBadge = Math.min(36, Math.round(topH * 0.30));
@@ -262,40 +376,39 @@
       drawTextBlock('ALBA & GRANO', x + 104, y + topH * 0.52, w * 0.52, 32, '900 31px system-ui', '#ffffff', 'left');
       drawTextBlock('Menú Digital & Puntos', x + 104, y + topH * 0.80, w * 0.52, 24, '600 20px system-ui', '#fde68a', 'left');
 
-      roundRect(x + w - 200, y + topH * 0.34, 174, topH * 0.48, 16, phase === 'menu' ? '#10b981' : '#f59e0b');
+      roundRect(x + w - 200, y + topH * 0.34, 174, topH * 0.48, 16, mode === 'menu' ? '#10b981' : '#f59e0b');
       drawTextBlock(
-        phase === 'menu' ? '● Carta' : '★ Puntos',
+        mode === 'menu' ? '● Carta' : '★ Premio',
         x + w - 113, y + topH * 0.65, 154, 26, '900 22px system-ui',
-        phase === 'menu' ? '#042316' : '#2c1810', 'center'
+        mode === 'menu' ? '#042316' : '#2c1810', 'center'
       );
 
-      const bodyY = y + topH + 22;
-      const bodyH = h - topH - 58;
+      const bodyY = y + topH + 20;
+      const bodyH = h - topH - 56;
 
-      if (phase === 'menu') {
-        roundRect(x + 22, bodyY, w - 44, bodyH * 0.18, 22, '#f3e7d8', '#e2d0b9', 2);
-        drawTextBlock('ALBA & GRANO • DEMO INTERACTIVA', x + 42, bodyY + 34, w - 84, 24, '800 18px system-ui', '#7c2d12', 'left');
-        drawTextBlock('Elige tus platos y arma tu pedido en segundos', x + 42, bodyY + 74, w - 84, 36, '900 31px system-ui', '#1c1917', 'left');
-        drawTextBlock('Sin filas ni esperas • Envío directo a WhatsApp', x + 42, bodyY + bodyH * 0.18 - 16, w - 84, 24, '600 21px system-ui', '#57534e', 'left');
+      if (mode === 'menu') {
+        roundRect(x + 22, bodyY, w - 44, bodyH * 0.19, 22, '#f3e7d8', '#e2d0b9', 2);
+        drawTextBlock('ALBA & GRANO • MARCA DEMO', x + 42, bodyY + 34, w - 84, 24, '800 18px system-ui', '#7c2d12', 'left');
+        drawTextBlock('Pide fácil y acumula puntos hoy', x + 42, bodyY + 74, w - 84, 36, '900 32px system-ui', '#1c1917', 'left');
+        drawTextBlock('Cada pedido suma para café y bocados gratis', x + 42, bodyY + bodyH * 0.19 - 16, w - 84, 24, '600 21px system-ui', '#57534e', 'left');
 
-        // Secuencia lineal de 0s a 8.5s (no se repite)
         const items = [
           { name: 'Combo Desayuno Alba', sub: '+20 pts • Tigrillo + Café pasado', price: '$4.50', at: 1.2 },
-          { name: 'Corviche Crocante (2u)', sub: '+15 pts • Con salsa de maní', price: '$3.20', at: 3.4 },
+          { name: 'Corviche Crocante (2u)', sub: '+15 pts • Con salsa de maní', price: '$3.40', at: 3.4 },
           { name: 'Cold Brew & Empanada', sub: '+15 pts • Meta para premio', price: '$3.80', at: 5.6 }
         ];
 
         let total = 0;
         let count = 0;
         let pointsEarned = 0;
-        const listY = bodyY + bodyH * 0.21;
-        const itemH = Math.min(200, (bodyH * 0.59) / 3);
+        const listY = bodyY + bodyH * 0.22;
+        const itemH = Math.min(180, (bodyH * 0.58) / 3);
         let activeTapY = null;
 
         items.forEach((it, idx) => {
-          const iy = listY + idx * (itemH + 16);
+          const iy = listY + idx * (itemH + 15);
           const picked = sec >= it.at;
-          const justTapped = sec >= it.at && sec < it.at + 0.7;
+          const justTapped = sec >= it.at && sec < it.at + 0.65;
           if (justTapped) activeTapY = iy + itemH * 0.52;
 
           if (picked) {
@@ -305,16 +418,16 @@
           }
 
           roundRect(x + 22, iy, w - 44, itemH, 20, picked ? '#ecfdf5' : '#ffffff', picked ? '#10b981' : '#e5d8c8', 3);
-          drawTextBlock(it.name, x + 42, iy + 48, w * 0.66, 32, '800 27px system-ui', '#1c1917', 'left');
-          drawTextBlock(it.sub, x + 42, iy + 84, w * 0.66, 26, '700 21px system-ui', '#7c2d12', 'left');
-          drawTextBlock(it.price, x + 42, iy + itemH - 20, 220, 30, '900 28px system-ui', '#047857', 'left');
+          drawTextBlock(it.name, x + 42, iy + 45, w * 0.66, 32, '800 27px system-ui', '#1c1917', 'left');
+          drawTextBlock(it.sub, x + 42, iy + 79, w * 0.66, 26, '700 21px system-ui', '#7c2d12', 'left');
+          drawTextBlock(it.price, x + 42, iy + itemH - 18, 220, 30, '900 28px system-ui', '#047857', 'left');
 
           roundRect(x + w - 192, iy + itemH * 0.26, 148, itemH * 0.48, 16, picked ? '#10b981' : '#2c1810');
           drawTextBlock(picked ? '✓ Sumado' : '+ Pedir', x + w - 118, iy + itemH * 0.56, 134, 28, '900 22px system-ui', picked ? '#042316' : '#ffffff', 'center');
         });
 
         if (activeTapY !== null) {
-          const rippleR = 22 + (((sec - 1.2) % 0.7) / 0.7) * 38;
+          const rippleR = 22 + (((sec - 1.2) % 0.65) / 0.65) * 38;
           ctx.strokeStyle = 'rgba(6, 182, 212, 0.9)';
           ctx.lineWidth = 5;
           ctx.beginPath();
@@ -323,24 +436,23 @@
         }
 
         const sentOrder = sec >= 7.3;
-        const barY = y + h - 118;
-        roundRect(x + 22, barY, w - 44, 76, 20, sentOrder ? '#06b6d4' : (count > 0 ? '#15803d' : '#2c1810'));
+        const barY = y + h - 114;
+        roundRect(x + 22, barY, w - 44, 72, 20, sentOrder ? '#06b6d4' : (count > 0 ? '#15803d' : '#2c1810'));
         drawTextBlock(
           sentOrder
-            ? `✓ Pedido enviado por WhatsApp • +${pointsEarned} pts`
+            ? `✓ Enviado a WhatsApp • +${pointsEarned} pts acumulados`
             : `WhatsApp (${count}) • $${total.toFixed(2)} (+${pointsEarned} pts)`,
-          x + 42, barY + 47, w * 0.74, 30, '800 24px system-ui',
+          x + 42, barY + 45, w * 0.74, 30, '800 24px system-ui',
           sentOrder ? '#04131a' : '#ffffff', 'left'
         );
-        drawTextBlock(sentOrder ? 'Listo ✓' : 'Enviar →', x + w - 120, barY + 47, 102, 30, '900 24px system-ui', sentOrder ? '#04131a' : '#dcfce7', 'center');
+        drawTextBlock(sentOrder ? 'Listo ✓' : 'Enviar →', x + w - 120, barY + 45, 102, 30, '900 24px system-ui', sentOrder ? '#04131a' : '#dcfce7', 'center');
       } else {
-        // Secuencia lineal de 8.5s a 16.5s (no se repite)
         const loyaltyProgress = Math.min(1, Math.max(0, (sec - 8.5) / 6.0));
         const visits = Math.min(5, Math.floor(loyaltyProgress * 5) + (sec >= 9.0 ? 1 : 0));
         const unlocked = visits >= 5;
 
         roundRect(x + 22, bodyY, w - 44, bodyH * 0.48, 24, '#2c1810');
-        drawTextBlock('FIDELIZACIÓN AUTOMÁTICA POR COMPRAS', x + 42, bodyY + 44, w - 84, 28, '800 20px system-ui', '#fbbf24', 'left');
+        drawTextBlock('PUNTOS Y BENEFICIOS DEL CLIENTE', x + 42, bodyY + 44, w - 84, 28, '800 20px system-ui', '#fbbf24', 'left');
         drawTextBlock('ALBA & GRANO REWARDS', x + 42, bodyY + 86, w - 84, 38, '900 34px system-ui', '#ffffff', 'left');
         drawTextBlock(
           unlocked
@@ -385,8 +497,8 @@
 
         drawTextBlock(
           unlocked
-            ? '✓ El cliente regresa y canjea su premio en tu local'
-            : 'Motiva la recompra sin depender de cupones de papel',
+            ? '✓ Canjeable hoy mismo en tu próxima visita'
+            : 'Tus clientes vuelven solos para reclamar su premio',
           x + 42, rewardY + bodyH * 0.44 - 30, w - 84, 28, '700 22px system-ui',
           unlocked ? '#065f46' : '#57534e', 'left'
         );
@@ -394,203 +506,112 @@
 
       roundRect(x + w / 2 - 90, y + h - 22, 180, 8, 4, '#334155');
       ctx.restore();
+    }
 
+    // Fases 1 y 2 (0s - 16.5s): Menú digital y fidelización + robot lateral + logo inferior moviéndose
+    function drawAppAndRobotPhase(sec, mode) {
       drawTextBlock(
-        phase === 'menu'
-          ? 'Tu carta digital toma pedidos y suma puntos automáticamente'
-          : 'Recompensas claras que hacen que tus clientes vuelvan solos',
-        540, 1435, 970, 46, '800 36px system-ui', '#ffffff', 'center'
+        mode === 'menu'
+          ? 'Paso 1: Menú digital que toma pedidos y suma puntos'
+          : 'Paso 2: Premia compras y haz que tus clientes vuelvan',
+        540, 174, 990, 44, '900 40px system-ui', '#ffffff', 'center'
       );
 
-      drawVisiblePhoneBadge(540, 1555, sec);
-      drawLogoFitted(540, 1705, 420, 175, null, 38);
+      const screenX = 215;
+      const screenW = 825;
+      const screenTop = 264;
+      const screenH = 1000;
+      const robotY = 920;
+
+      drawAppScreen(screenX, screenTop, screenW, screenH, sec, mode);
+      drawActiveRobot(102, robotY, sec, 0.56, screenX + 12, screenTop + screenH * 0.45);
+
+      drawTextBlock(
+        'Tu negocio vende mejor con una app así; fideliza tus clientes',
+        540, 1345, 970, 48, '800 40px system-ui', '#ffffff', 'center'
+      );
+
+      drawVisiblePhoneBadge(540, 1468, sec);
+      drawAnimatedBottomLogo(540, 1632, sec);
     }
 
-    // Robot moviéndose activamente en la escena final de AbbaMend
-    function drawShowcaseRobot(cx, cy, sec, scale = 0.82) {
-      const moveX = Math.sin(sec * 2.4) * 34;
-      const floatY = Math.sin(sec * 4.5) * 14;
-      const tilt = Math.sin(sec * 2.4) * 0.08;
-      const leftArmAngle = -0.6 + Math.sin(sec * 5.5) * 0.45;
-      const rightArmAngle = 0.6 - Math.sin(sec * 5.5) * 0.45;
-      const legSwing = Math.sin(sec * 4.5) * 0.28;
-      const blink = (sec % 3.2) > 3.02;
-
-      ctx.save();
-      ctx.translate(cx + moveX, cy + floatY);
-      ctx.rotate(tilt);
-      ctx.scale(scale, scale);
-
-      const shadow = ctx.createRadialGradient(0, 215, 10, 0, 215, 145);
-      shadow.addColorStop(0, 'rgba(34, 211, 238, 0.42)');
-      shadow.addColorStop(1, 'rgba(34, 211, 238, 0)');
-      ctx.fillStyle = shadow;
-      ctx.beginPath();
-      ctx.ellipse(0, 215, 145, 24, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Piernas animadas
-      ctx.save();
-      ctx.translate(-44, 102);
-      ctx.rotate(legSwing);
-      roundRect(-18, 0, 36, 86, 15, '#e2e8f0', '#94a3b8', 2.5);
-      roundRect(-24, 78, 52, 30, 12, '#0284c7');
-      ctx.restore();
-
-      ctx.save();
-      ctx.translate(44, 102);
-      ctx.rotate(-legSwing);
-      roundRect(-18, 0, 36, 86, 15, '#e2e8f0', '#94a3b8', 2.5);
-      roundRect(-24, 78, 52, 30, 12, '#0284c7');
-      ctx.restore();
-
-      // Brazo izquierdo
-      ctx.save();
-      ctx.translate(-86, 18);
-      ctx.rotate(leftArmAngle);
-      roundRect(-14, 0, 28, 78, 13, '#f8fafc', '#94a3b8', 2.5);
-      ctx.fillStyle = '#22d3ee';
-      ctx.beginPath();
-      ctx.arc(0, 84, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Brazo derecho
-      ctx.save();
-      ctx.translate(86, 18);
-      ctx.rotate(rightArmAngle);
-      roundRect(-14, 0, 28, 78, 13, '#f8fafc', '#94a3b8', 2.5);
-      ctx.fillStyle = '#10b981';
-      ctx.beginPath();
-      ctx.arc(0, 84, 14, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Torso
-      const torsoGrad = ctx.createLinearGradient(-84, -15, 84, 115);
-      torsoGrad.addColorStop(0, '#ffffff');
-      torsoGrad.addColorStop(1, '#cbd5e1');
-      roundRect(-84, -15, 168, 128, 42, torsoGrad, '#94a3b8', 3);
-
-      roundRect(-42, 20, 84, 54, 16, '#0f172a', '#22d3ee', 2.5);
-      drawTextBlock('ABBA', 0, 56, 76, 26, '900 24px system-ui', '#22d3ee', 'center');
-
-      // Cabeza
-      ctx.save();
-      ctx.translate(0, -94);
-      const headGrad = ctx.createLinearGradient(-68, -60, 68, 36);
-      headGrad.addColorStop(0, '#ffffff');
-      headGrad.addColorStop(1, '#cbd5e1');
-      roundRect(-68, -60, 136, 96, 42, headGrad, '#94a3b8', 3);
-
-      roundRect(-50, -34, 100, 44, 18, '#090d16');
-      if (blink) {
-        ctx.strokeStyle = '#22d3ee';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(-32, -12);
-        ctx.lineTo(-10, -12);
-        ctx.moveTo(10, -12);
-        ctx.lineTo(32, -12);
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = '#22d3ee';
-        ctx.beginPath();
-        ctx.arc(-20, -12, 10, 0, Math.PI * 2);
-        ctx.arc(20, -12, 10, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-
-      ctx.restore();
-    }
-
-    // FASE 3 (16.5s - 25s): Logo de AbbaMend + Robot moviéndose + Qué hace AbbaMend (productos/servicios)
+    // Fase 3 (16.5s - 25s): Cierre con el robot lateral + qué hace AbbaMend + logo inferior moviéndose
     function drawAbbaMendFinalScene(sec) {
-      const logoFloat = Math.sin(sec * 3.6) * 8;
-      const logoScale = 1 + Math.sin(sec * 4.2) * 0.035;
-
-      ctx.save();
-      ctx.translate(540, 255 + logoFloat);
-      ctx.scale(logoScale, logoScale);
-      drawLogoFitted(0, 0, 540, 185, null, 46);
-      ctx.restore();
-
       drawTextBlock(
-        '¿Qué hace AbbaMend por tu negocio?',
-        540, 395, 980, 44, '900 38px system-ui', '#38bdf8', 'center'
+        'Así impulsa AbbaMend a los negocios',
+        540, 174, 990, 44, '900 40px system-ui', '#ffffff', 'center'
       );
 
-      // Robot moviéndose a la izquierda y lista clara de soluciones a la derecha
-      drawShowcaseRobot(215, 760, sec, 0.82);
+      const screenX = 250;
+      const screenW = 790;
+      const screenTop = 248;
+      const screenH = 1020;
+
+      ctx.save();
+      roundRect(screenX - 24, screenTop - 24, screenW + 48, screenH + 48, 56, '#111827', '#38bdf8', 5);
+      roundRect(screenX - 10, screenTop - 10, screenW + 20, screenH + 20, 44, '#030712', '#1e293b', 2);
+      roundRect(screenX, screenTop, screenW, screenH, 36, '#0b1324');
+      ctx.clip();
+
+      const notchW = 148;
+      const notchH = 24;
+      roundRect(screenX + screenW / 2 - notchW / 2, screenTop + 6, notchW, notchH, 12, '#111827');
+
+      drawTextBlock(
+        'SOLUCIONES ABBAMEND',
+        screenX + screenW / 2,
+        screenTop + 74,
+        screenW - 60,
+        32,
+        '900 26px system-ui',
+        '#22d3ee',
+        'center'
+      );
 
       const services = [
-        {
-          title: 'Menús Digitales',
-          desc: 'Pedidos rápidos + puntos y premios',
-          revealAt: 16.7
-        },
-        {
-          title: 'Sistemas Inteligentes',
-          desc: 'Decisiones y alertas con datos reales',
-          revealAt: 17.4
-        },
-        {
-          title: 'Automatización de Procesos',
-          desc: 'Menos tareas manuales, más velocidad',
-          revealAt: 18.1
-        },
-        {
-          title: 'Bots de Atención y Ventas',
-          desc: 'Responden, cotizan y captan leads 24/7',
-          revealAt: 18.8
-        },
-        {
-          title: 'Microsoftware a Medida',
-          desc: 'Herramientas ágiles para tu operación',
-          revealAt: 19.5
-        },
-        {
-          title: 'ERP a Medida',
-          desc: 'Control de inventario, ventas y caja',
-          revealAt: 20.2
-        },
-        {
-          title: 'CRM y Fidelización',
-          desc: 'Seguimiento de clientes y recompra',
-          revealAt: 20.9
-        }
+        { title: 'Menús Digitales', desc: 'Pedidos rápidos + puntos y premios', at: 16.7 },
+        { title: 'Sistemas Inteligentes', desc: 'Alertas y decisiones con datos reales', at: 17.4 },
+        { title: 'Automatización de Procesos', desc: 'Menos tareas manuales en tu día a día', at: 18.1 },
+        { title: 'Bots', desc: 'Atención, respuestas y ventas 24/7', at: 18.8 },
+        { title: 'Microsoftware', desc: 'Herramientas ágiles a medida', at: 19.5 },
+        { title: 'ERP a Medida', desc: 'Control de stock, ventas y operación', at: 20.2 },
+        { title: 'CRM', desc: 'Seguimiento y recompra de clientes', at: 20.9 }
       ];
 
-      const listX = 375;
-      const cardW = 655;
-      const startY = 445;
-      const cardH = 92;
-      const gapY = 14;
+      const cardX = screenX + 26;
+      const cardW = screenW - 52;
+      const listStartY = screenTop + 105;
+      const cardH = 114;
+      const gap = 12;
 
       services.forEach((srv, idx) => {
-        const cy = startY + idx * (cardH + gapY);
-        const visible = sec >= srv.revealAt;
-        const highlight = sec >= srv.revealAt && sec < srv.revealAt + 1.1;
+        const cy = listStartY + idx * (cardH + gap);
+        const visible = sec >= srv.at;
+        const active = sec >= srv.at && sec < srv.at + 1.1;
 
         ctx.save();
-        ctx.globalAlpha = visible ? 1 : 0.25;
+        ctx.globalAlpha = visible ? 1 : 0.28;
         roundRect(
-          listX,
+          cardX,
           cy,
           cardW,
           cardH,
-          20,
-          highlight ? '#0f2942' : '#0f172a',
-          highlight ? '#22d3ee' : '#1e293b',
-          highlight ? 3.5 : 2
+          18,
+          active ? '#0f2942' : '#111c33',
+          active ? '#22d3ee' : '#1e293b',
+          active ? 3 : 2
         );
-        drawTextBlock(`▸ ${srv.title}`, listX + 24, cy + 36, cardW - 48, 30, '900 26px system-ui', '#ffffff', 'left');
-        drawTextBlock(srv.desc, listX + 24, cy + 70, cardW - 48, 24, '600 20px system-ui', '#94a3b8', 'left');
+        drawTextBlock(`▸ ${srv.title}`, cardX + 22, cy + 42, cardW - 44, 30, '900 26px system-ui', '#ffffff', 'left');
+        drawTextBlock(srv.desc, cardX + 22, cy + 82, cardW - 44, 24, '600 20px system-ui', '#94a3b8', 'left');
         ctx.restore();
       });
 
-      drawVisiblePhoneBadge(540, 1615, sec);
+      ctx.restore();
+
+      drawActiveRobot(105, 910, sec, 0.56, screenX + 12, screenTop + screenH * 0.45);
+
+      drawVisiblePhoneBadge(540, 1468, sec);
+      drawAnimatedBottomLogo(540, 1632, sec);
     }
 
     function drawTopHeader(sec) {
@@ -606,7 +627,7 @@
       drawLogoFitted(110, 74, 96, 80, null, 20);
 
       drawTextBlock('AbbaMend', 170, 68, 510, 32, '800 29px system-ui', '#ffffff', 'left');
-      drawTextBlock('Menús • Bots • Automatización • Microsoftware • ERP • CRM', 170, 99, 555, 24, '500 19px system-ui', '#38bdf8', 'left');
+      drawTextBlock('Menús • Sistemas IA • Bots • Microsoftware • ERP • CRM', 170, 99, 555, 24, '500 19px system-ui', '#38bdf8', 'left');
 
       roundRect(755, 42, 245, 64, 32, '#06b6d4');
       drawTextBlock('Demo en Vivo', 877, 82, 220, 28, '800 23px system-ui', '#04131a', 'center');
@@ -631,9 +652,9 @@
       drawTopHeader(sec);
 
       if (sec < 8.5) {
-        drawAppShowcaseScene(sec, 'menu');
+        drawAppAndRobotPhase(sec, 'menu');
       } else if (sec < 16.5) {
-        drawAppShowcaseScene(sec, 'loyalty');
+        drawAppAndRobotPhase(sec, 'loyalty');
       } else {
         drawAbbaMendFinalScene(sec);
       }
@@ -685,7 +706,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'abbamend-promo-4k-completo-25s.webm';
+        a.download = 'abbamend-promo-4k-final-25s.webm';
         a.click();
         statusEl.textContent = '¡Video Ultra HD 4K (25s) descargado!';
       };
@@ -703,7 +724,7 @@
       });
     };
 
-    renderFrame(18500);
+    renderFrame(19000);
   </script>
 </body>
 </html>
