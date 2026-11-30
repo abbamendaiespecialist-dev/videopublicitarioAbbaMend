@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Logo Centrado Grande Sin Robot Inferior</title>
+  <title>AbbaMend Promo 4K — Número Visible en Video + Logo Centrado</title>
   <style>
     body {
       margin: 0;
@@ -105,6 +105,19 @@
     const WHATSAPP_MESSAGE = 'Hola AbbaMend, vi el video de la app con menú y puntos de fidelización y quiero una demo para mi negocio.';
     const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
+    function getDisplayPhone(rawPhone) {
+      if (!rawPhone || rawPhone === 'TU_NUMERO_WHATSAPP') {
+        return 'Configura tu número';
+      }
+      const digits = rawPhone.replace(/\D/g, '');
+      if (digits.startsWith('593') && digits.length >= 12) {
+        return `+${digits.slice(0, 3)} ${digits.slice(3, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
+      }
+      return `+${digits}`;
+    }
+
+    const DISPLAY_PHONE = getDisplayPhone(WHATSAPP_PHONE);
+
     const waBtn = document.getElementById('waCtaOverlay');
     waBtn.href = WHATSAPP_URL;
 
@@ -190,16 +203,38 @@
       ctx.restore();
     }
 
+    function drawVisiblePhoneBadge(cx, cy, sec) {
+      const pulse = 1 + Math.sin(sec * 3.6) * 0.02;
+      const pillW = 690;
+      const pillH = 74;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(pulse, pulse);
+      roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 37, '#0f172a', '#10b981', 3);
+      drawTextBlock(
+        `WhatsApp / Tel: ${DISPLAY_PHONE}`,
+        0,
+        11,
+        pillW - 44,
+        34,
+        '900 31px system-ui',
+        '#34d399',
+        'center'
+      );
+      ctx.restore();
+    }
+
     // Logo inferior grande, centrado y moviéndose
     function drawAnimatedBottomLogo(cx, cy, sec) {
-      const floatY = Math.sin(sec * 3.8) * 10;
-      const swayX = Math.cos(sec * 2.2) * 8;
-      const pulseScale = 1 + Math.sin(sec * 4.5) * 0.05;
+      const floatY = Math.sin(sec * 3.8) * 9;
+      const swayX = Math.cos(sec * 2.2) * 7;
+      const pulseScale = 1 + Math.sin(sec * 4.5) * 0.045;
 
       ctx.save();
       ctx.translate(cx + swayX, cy + floatY);
       ctx.scale(pulseScale, pulseScale);
-      drawLogoFitted(0, 0, 560, 250, null, 48);
+      drawLogoFitted(0, 0, 500, 210, null, 46);
       ctx.restore();
     }
 
@@ -256,12 +291,12 @@
         let count = 0;
         let pointsEarned = 0;
         const listY = bodyY + bodyH * 0.22;
-        const itemH = Math.min(185, (bodyH * 0.58) / 3);
+        const itemH = Math.min(180, (bodyH * 0.58) / 3);
 
         let activeTapY = null;
 
         items.forEach((it, idx) => {
-          const iy = listY + idx * (itemH + 16);
+          const iy = listY + idx * (itemH + 15);
           const picked = localT >= it.at;
           const justTapped = localT >= it.at && localT < it.at + 0.65;
           if (justTapped) activeTapY = iy + itemH * 0.52;
@@ -273,8 +308,8 @@
           }
 
           roundRect(x + 22, iy, w - 44, itemH, 20, picked ? '#ecfdf5' : '#ffffff', picked ? '#10b981' : '#e5d8c8', 3);
-          drawTextBlock(it.name, x + 42, iy + 46, w * 0.66, 32, '800 27px system-ui', '#1c1917', 'left');
-          drawTextBlock(it.sub, x + 42, iy + 80, w * 0.66, 26, '700 21px system-ui', '#7c2d12', 'left');
+          drawTextBlock(it.name, x + 42, iy + 45, w * 0.66, 32, '800 27px system-ui', '#1c1917', 'left');
+          drawTextBlock(it.sub, x + 42, iy + 79, w * 0.66, 26, '700 21px system-ui', '#7c2d12', 'left');
           drawTextBlock(it.price, x + 42, iy + itemH - 18, 220, 30, '900 28px system-ui', '#047857', 'left');
 
           roundRect(x + w - 192, iy + itemH * 0.26, 148, itemH * 0.48, 16, picked ? '#10b981' : '#2c1810');
@@ -290,13 +325,13 @@
           ctx.stroke();
         }
 
-        const barY = y + h - 116;
-        roundRect(x + 22, barY, w - 44, 74, 20, count > 0 ? '#15803d' : '#2c1810');
+        const barY = y + h - 114;
+        roundRect(x + 22, barY, w - 44, 72, 20, count > 0 ? '#15803d' : '#2c1810');
         drawTextBlock(
           `WhatsApp (${count}) • $${total.toFixed(2)} (+${pointsEarned} pts)`,
-          x + 42, barY + 46, w * 0.74, 30, '800 24px system-ui', '#ffffff', 'left'
+          x + 42, barY + 45, w * 0.74, 30, '800 24px system-ui', '#ffffff', 'left'
         );
-        drawTextBlock('Enviar →', x + w - 120, barY + 46, 102, 30, '900 24px system-ui', '#dcfce7', 'center');
+        drawTextBlock('Enviar →', x + w - 120, barY + 45, 102, 30, '900 24px system-ui', '#dcfce7', 'center');
       } else {
         const visits = Math.min(5, Math.floor((sec - 10.5) * 1.15) + 1);
         const unlocked = visits === 5;
@@ -490,7 +525,7 @@
     }
 
     function renderFrame(elapsed) {
-      const t = Math.min(elapsed, DURATION);
+      const t = Math.min(Math.max(elapsed, 0), DURATION);
       const sec = t / 1000;
 
       waBtn.style.display = sec >= 21 ? 'flex' : 'none';
@@ -519,8 +554,8 @@
       const screenX = 215;
       const screenW = 825;
       const screenTop = 264;
-      const screenH = 1060;
-      const robotY = 950;
+      const screenH = 1000;
+      const robotY = 920;
 
       drawAppScreen(screenX, screenTop, screenW, screenH, sec, mode);
 
@@ -528,11 +563,12 @@
 
       drawTextBlock(
         'Tu negocio vende mejor con una app así; fideliza tus clientes',
-        540, 1415, 970, 50, '800 42px system-ui', '#ffffff', 'center'
+        540, 1345, 970, 48, '800 40px system-ui', '#ffffff', 'center'
       );
 
-      // Solo el logo de AbbaMend grande y en movimiento en el centro inferior
-      drawAnimatedBottomLogo(540, 1625, sec);
+      drawVisiblePhoneBadge(540, 1468, sec);
+
+      drawAnimatedBottomLogo(540, 1632, sec);
 
       ctx.restore();
     }
@@ -587,7 +623,15 @@
 
       statusEl.textContent = 'Grabando 25s en Ultra HD 4K (2160x3840)... No cierres la pestaña.';
       recorder.start();
-      playAnimation(() => recorder.stop());
+      playAnimation(() => {
+        renderFrame(DURATION);
+        setTimeout(() => {
+          if (recorder.state === 'recording') {
+            recorder.requestData();
+            setTimeout(() => recorder.stop(), 200);
+          }
+        }, 500);
+      });
     };
 
     renderFrame(22000);
