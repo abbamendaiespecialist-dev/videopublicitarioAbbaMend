@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Exportación WebM optimizada (25s) + Pasos 1–4 + Servicios</title>
+  <title>AbbaMend Promo 4K — Exportación optimizada 25s + Pasos 1–4 + Servicios</title>
   <style>
     body {
       margin: 0;
@@ -119,8 +119,16 @@
     const waBtn = document.getElementById('waCtaOverlay');
     waBtn.href = WHATSAPP_URL;
 
+    // El lienzo visible/grabado conserva salida 4K real (2160x3840).
+    // El dibujo vectorial se compone primero a 1440x2560 para reducir
+    // la carga de renderizado y luego se escala al lienzo de salida.
     const canvas = document.getElementById('stage');
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const outputCtx = canvas.getContext('2d', { alpha: false });
+    const renderCanvas = document.createElement('canvas');
+    renderCanvas.width = 1440;
+    renderCanvas.height = 2560;
+    const ctx = renderCanvas.getContext('2d', { alpha: false });
+    const RENDER_SCALE = 4 / 3;
     const statusEl = document.getElementById('status');
 
     const DURATION = 25000;
@@ -1014,7 +1022,7 @@
       waBtn.style.display = sec >= 21 ? 'flex' : 'none';
 
       ctx.save();
-      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
 
       const bg = ctx.createLinearGradient(0, 0, 0, 1920);
       bg.addColorStop(0, '#050911');
@@ -1038,41 +1046,29 @@
       }
 
       ctx.restore();
+
+      // Copia el fotograma ya compuesto al lienzo de salida 4K.
+      // La captura de MediaRecorder se realiza desde este lienzo final.
+      outputCtx.drawImage(renderCanvas, 0, 0, canvas.width, canvas.height);
     }
 
-    // La vista previa usa 24 FPS. La grabación puede elegir una tasa
-    // menor y solicitar la captura justo después de dibujar cada fotograma.
-    const TARGET_FPS = 24;
-
-    function playAnimation(onComplete, prefix = '', targetFps = TARGET_FPS, afterRender = null) {
+    function playAnimation(onComplete, prefix = '') {
       cancelAnimationFrame(animId);
       startTime = performance.now();
-      let lastRenderTime = -Infinity;
-      const frameInterval = 1000 / targetFps;
 
       function loop(now) {
-        const elapsed = Math.min(now - startTime, DURATION);
-        const sec = elapsed / 1000;
-
-        if (lastRenderTime === -Infinity || now - lastRenderTime >= frameInterval) {
-          renderFrame(elapsed);
-          lastRenderTime = now;
-          if (afterRender) afterRender();
-        }
-
+        const elapsed = now - startTime;
+        const sec = Math.min(elapsed, DURATION) / 1000;
+        renderFrame(elapsed);
         updateStatusBySec(sec, prefix);
-
         if (elapsed < DURATION) {
           animId = requestAnimationFrame(loop);
         } else {
           renderFrame(DURATION);
-          if (afterRender) afterRender();
           updateStatusBySec(25, prefix);
-          animId = null;
           if (onComplete) onComplete();
         }
       }
-
       animId = requestAnimationFrame(loop);
     }
 
@@ -1084,34 +1080,13 @@
       if (isRecording) return;
       isRecording = true;
 
-      // 15 FPS reduce la carga de codificación del video vertical 4K.
-      // En navegadores compatibles, requestFrame captura únicamente
-      // después de que renderFrame haya terminado de dibujar.
-      const RECORD_FPS = 15;
-      let stream;
-      let videoTrack;
-      let manualCapture = false;
-
-      try {
-        stream = canvas.captureStream(0);
-        videoTrack = stream.getVideoTracks()[0];
-        manualCapture = !!(videoTrack && typeof videoTrack.requestFrame === 'function');
-
-        // Compatibilidad: si no existe captura manual, usar captura automática.
-        if (!manualCapture) {
-          stream.getTracks().forEach(track => track.stop());
-          stream = canvas.captureStream(RECORD_FPS);
-          videoTrack = stream.getVideoTracks()[0];
-        }
-      } catch (err) {
-        isRecording = false;
-        statusEl.textContent = 'No se pudo iniciar la captura de video en este navegador.';
-        return;
-      }
-
+      // Captura continua a 24 FPS. El lienzo 4K recibe fotogramas
+      // desde una composición interna más ligera de 1440x2560.
+      const RECORD_FPS = 24;
+      const stream = canvas.captureStream(RECORD_FPS);
       const candidateTypes = [
-        'video/webm;codecs=vp9',
         'video/webm;codecs=vp8',
+        'video/webm;codecs=vp9',
         'video/webm'
       ];
       const chosenType = candidateTypes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
@@ -1119,21 +1094,20 @@
       let recorder;
       try {
         recorder = chosenType
-          ? new MediaRecorder(stream, { mimeType: chosenType, videoBitsPerSecond: 10000000 })
-          : new MediaRecorder(stream, { videoBitsPerSecond: 10000000 });
+          ? new MediaRecorder(stream, { mimeType: chosenType, videoBitsPerSecond: 12000000 })
+          : new MediaRecorder(stream, { videoBitsPerSecond: 12000000 });
       } catch (err) {
         try {
           recorder = new MediaRecorder(stream);
         } catch (fallbackError) {
           stream.getTracks().forEach(track => track.stop());
           isRecording = false;
-          statusEl.textContent = 'El navegador no pudo crear el archivo WebM.';
+          statusEl.textContent = 'El navegador no pudo iniciar la grabación WebM.';
           return;
         }
       }
 
       const chunks = [];
-
       recorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) chunks.push(e.data);
       };
@@ -1166,27 +1140,15 @@
       };
 
       recorder.start(1000);
-
       playAnimation(() => {
-        // Captura un último fotograma exacto al segundo 25 y da tiempo
-        // al codificador para vaciar los datos antes de detenerse.
+        renderFrame(DURATION);
         setTimeout(() => {
-          if (recorder && recorder.state === 'recording') {
-            recorder.stop();
-          }
+          if (recorder && recorder.state === 'recording') recorder.stop();
         }, 700);
-      }, 'Grabando 4K · ', RECORD_FPS, () => {
-        if (manualCapture && videoTrack && videoTrack.readyState === 'live') {
-          videoTrack.requestFrame();
-        }
-      });
+      }, 'Grabando 4K · ');
     };
 
     renderFrame(1500);
   </script>
 </body>
 </html>
-
-
-
-
