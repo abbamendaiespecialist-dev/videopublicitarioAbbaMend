@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Alba y Grano (Sin cortes en Paso 2) + Pasos 1–4 + Servicios</title>
+  <title>AbbaMend Promo 4K — Alba y Grano (Estable 25s) + Pasos 1–4 + Servicios</title>
   <style>
     body {
       margin: 0;
@@ -98,9 +98,6 @@
   <div id="status">Listo en Ultra HD 4K (2160x3840). Cargando logoAbbaMend.png...</div>
 
   <script>
-    // =========================================================================
-    // NÚMERO DE WHATSAPP CONFIGURADO PARA LEADS
-    // =========================================================================
     const WHATSAPP_PHONE = '593981833974';
     const WHATSAPP_MESSAGE = 'Hola AbbaMend, vi el video de menús digitales, fidelización, panel admin y soluciones a medida y quiero una demo para mi negocio.';
     const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
@@ -123,12 +120,13 @@
     waBtn.href = WHATSAPP_URL;
 
     const canvas = document.getElementById('stage');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     const statusEl = document.getElementById('status');
 
     const DURATION = 25000;
     let startTime = null;
     let animId = null;
+    let isRecording = false;
 
     const abbaLogo = new Image();
     abbaLogo.crossOrigin = 'anonymous';
@@ -137,12 +135,27 @@
     abbaLogo.onload = () => {
       logoLoaded = true;
       statusEl.textContent = 'Logo logoAbbaMend.png cargado. Listo para grabar en 4K.';
-      renderFrame(performance.now() - (startTime || performance.now()));
+      renderFrame(1500);
+    };
+    abbaLogo.onerror = () => {
+      logoLoaded = false;
+      renderFrame(1500);
     };
 
-    function roundRect(x, y, w, h, r, fill, stroke = null, lineWidth = 3) {
+    // Rectángulo redondeado universal sin depender de ctx.roundRect
+    function pathRoundRect(x, y, w, h, r) {
+      const radius = Math.max(0, Math.min(r, w / 2, h / 2));
       ctx.beginPath();
-      ctx.roundRect(x, y, w, h, r);
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function roundRect(x, y, w, h, r, fill, stroke = null, lineWidth = 3) {
+      pathRoundRect(x, y, w, h, r);
       if (fill) { ctx.fillStyle = fill; ctx.fill(); }
       if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
     }
@@ -241,8 +254,7 @@
 
     function drawCoffeeHeroBackdrop(x, y, w, h) {
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 24);
+      pathRoundRect(x, y, w, h, 24);
       ctx.clip();
 
       const grad = ctx.createLinearGradient(x, y, x + w, y + h);
@@ -263,8 +275,7 @@
 
     function drawCardCoffeeBackground(ix, iy, iw, ih, variantIndex = 0) {
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(ix, iy, iw, ih, 22);
+      pathRoundRect(ix, iy, iw, ih, 22);
       ctx.clip();
 
       if (variantIndex === 0) {
@@ -281,11 +292,11 @@
       ctx.restore();
     }
 
-    function drawLogoFitted(cx, cy, maxW, maxH, bgCard = null, glowStrength = 34) {
+    function drawLogoFitted(cx, cy, maxW, maxH, bgCard = null, glowStrength = 28) {
       if (bgCard) {
         roundRect(cx - maxW / 2 - 8, cy - maxH / 2 - 8, maxW + 16, maxH + 16, 20, bgCard, '#38bdf844', 2);
       }
-      if (!logoLoaded) {
+      if (!logoLoaded || !abbaLogo.naturalWidth) {
         drawTextBlock('abbá MEND', cx, cy + 8, maxW, 28, '900 24px system-ui', '#22d3ee', 'center');
         return;
       }
@@ -298,10 +309,10 @@
       }
 
       ctx.save();
-      ctx.shadowColor = 'rgba(34, 211, 238, 0.55)';
+      ctx.shadowColor = 'rgba(34, 211, 238, 0.45)';
       ctx.shadowBlur = glowStrength;
       ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 5;
+      ctx.shadowOffsetY = 4;
       ctx.drawImage(abbaLogo, cx - w / 2, cy - h / 2, w, h);
       ctx.restore();
     }
@@ -336,7 +347,7 @@
       ctx.save();
       ctx.translate(cx + swayX, cy + floatY);
       ctx.scale(pulseScale, pulseScale);
-      drawLogoFitted(0, 0, 500, 210, null, 46);
+      drawLogoFitted(0, 0, 500, 210, null, 36);
       ctx.restore();
     }
 
@@ -351,7 +362,7 @@
       const ry = cy + bounceY;
 
       const logoAboveY = ry - 275 * scale + Math.sin(sec * 3.5) * 4;
-      drawLogoFitted(rx + 18, logoAboveY, 330 * scale, 190 * scale, null, 30);
+      drawLogoFitted(rx + 18, logoAboveY, 330 * scale, 190 * scale, null, 24);
 
       ctx.save();
       ctx.translate(rx, ry);
@@ -457,10 +468,8 @@
       roundRect(x - 24, y - 24, w + 48, h + 48, 56, '#1c241e', '#a88b5a', 5);
       roundRect(x - 10, y - 10, w + 20, h + 20, 44, '#0d120e', '#3b3529', 2);
 
-      // Grupo recortado estrictamente al interior de la pantalla
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(x, y, w, h, 36);
+      pathRoundRect(x, y, w, h, 36);
       ctx.clip();
 
       const isAdmin = step === 'admin';
@@ -850,7 +859,6 @@
 
       roundRect(x + w / 2 - 90, y + h - 22, 180, 8, 4, '#a88b5a');
 
-      // Cierra el clip interior de la pantalla
       ctx.restore();
       ctx.restore();
     }
@@ -903,8 +911,7 @@
       roundRect(screenX - 10, screenTop - 10, screenW + 20, screenH + 20, 44, '#030712', '#1e293b', 2);
 
       ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(screenX, screenTop, screenW, screenH, 36);
+      pathRoundRect(screenX, screenTop, screenW, screenH, 36);
       ctx.clip();
       ctx.fillStyle = '#0b1324';
       ctx.fillRect(screenX, screenTop, screenW, screenH);
@@ -981,7 +988,7 @@
       ctx.fillRect(0, 0, (Math.min(sec * 1000, DURATION) / DURATION) * 1080, 10);
 
       roundRect(48, 22, 984, 104, 52, '#0f172a', '#1e293b', 2);
-      drawLogoFitted(110, 74, 96, 80, null, 20);
+      drawLogoFitted(110, 74, 96, 80, null, 18);
 
       drawTextBlock('AbbaMend', 170, 68, 510, 32, '800 29px system-ui', '#ffffff', 'left');
       drawTextBlock('Menús • Sistemas IA • Bots • Microsoftware • ERP • CRM', 170, 99, 555, 24, '500 19px system-ui', '#38bdf8', 'left');
@@ -1007,9 +1014,7 @@
       waBtn.style.display = sec >= 21 ? 'flex' : 'none';
 
       ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.scale(2, 2);
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
 
       const bg = ctx.createLinearGradient(0, 0, 0, 1920);
       bg.addColorStop(0, '#050911');
@@ -1060,41 +1065,54 @@
     };
 
     document.getElementById('btnRecord').onclick = () => {
-      const stream = canvas.captureStream(30);
-      const options = {
-        mimeType: 'video/webm;codecs=vp9',
-        videoBitsPerSecond: 25000000
-      };
+      if (isRecording) return;
+      isRecording = true;
+
+      const stream = canvas.captureStream(24);
+      const candidateTypes = [
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const chosenType = candidateTypes.find((t) => MediaRecorder.isTypeSupported(t)) || '';
 
       let recorder;
       try {
-        recorder = new MediaRecorder(stream, options);
+        recorder = chosenType
+          ? new MediaRecorder(stream, { mimeType: chosenType, videoBitsPerSecond: 18000000 })
+          : new MediaRecorder(stream);
       } catch (err) {
         recorder = new MediaRecorder(stream);
       }
 
       const chunks = [];
 
-      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
       recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
+        isRecording = false;
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = 'abbamend-promo-4k-completo-25s.webm';
+        document.body.appendChild(a);
         a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
         statusEl.textContent = '¡Video Ultra HD 4K (25.0s) descargado completo!';
       };
 
-      recorder.start();
+      recorder.start(250);
       playAnimation(() => {
         renderFrame(DURATION);
         setTimeout(() => {
-          if (recorder.state === 'recording') {
-            recorder.requestData();
-            setTimeout(() => recorder.stop(), 200);
+          if (recorder && recorder.state === 'recording') {
+            recorder.stop();
           }
-        }, 500);
+        }, 350);
       }, 'Grabando 4K · ');
     };
 
