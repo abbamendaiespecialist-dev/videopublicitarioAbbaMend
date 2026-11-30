@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Número Visible en Video + Logo Centrado</title>
+  <title>AbbaMend Promo 4K — Número Visible + Logo Centrado</title>
   <style>
     body {
       margin: 0;
@@ -99,17 +99,18 @@
 
   <script>
     // =========================================================================
-    // CONFIGURA AQUÍ TU NÚMERO DE WHATSAPP (ej. Ecuador: '593981833974')
+    // NÚMERO DE WHATSAPP CONFIGURADO PARA LEADS
     // =========================================================================
     const WHATSAPP_PHONE = '593981833974';
     const WHATSAPP_MESSAGE = 'Hola AbbaMend, vi el video de la app con menú y puntos de fidelización y quiero una demo para mi negocio.';
     const WHATSAPP_URL = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
 
     function getDisplayPhone(rawPhone) {
-      if (!rawPhone || rawPhone === '593981833974') {
+      const cleaned = (rawPhone || '').trim();
+      if (!cleaned || cleaned === 'TU_NUMERO_WHATSAPP') {
         return 'Configura tu número';
       }
-      const digits = rawPhone.replace(/\D/g, '');
+      const digits = cleaned.replace(/\D/g, '');
       if (digits.startsWith('593') && digits.length >= 12) {
         return `+${digits.slice(0, 3)} ${digits.slice(3, 5)} ${digits.slice(5, 8)} ${digits.slice(8)}`;
       }
@@ -225,7 +226,6 @@
       ctx.restore();
     }
 
-    // Logo inferior grande, centrado y moviéndose
     function drawAnimatedBottomLogo(cx, cy, sec) {
       const floatY = Math.sin(sec * 3.8) * 9;
       const swayX = Math.cos(sec * 2.2) * 7;
