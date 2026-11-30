@@ -1,9 +1,16 @@
+
+
+
+
+
+
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Alba y Grano (Estable 25s) + Pasos 1–4 + Servicios</title>
+  <title>AbbaMend Promo 4K — Optimizado 24 FPS (25s) + Pasos 1–4 + Servicios</title>
   <style>
     body {
       margin: 0;
@@ -1040,23 +1047,40 @@
       ctx.restore();
     }
 
+    // Renderiza a 24 FPS: evita que el navegador intente redibujar
+    // el lienzo 4K hasta 60 veces por segundo.
+    const TARGET_FPS = 24;
+    const FRAME_INTERVAL = 1000 / TARGET_FPS;
+
     function playAnimation(onComplete, prefix = '') {
       cancelAnimationFrame(animId);
       startTime = performance.now();
+      let lastRenderTime = 0;
 
       function loop(now) {
-        const elapsed = now - startTime;
-        const sec = Math.min(elapsed, DURATION) / 1000;
-        renderFrame(elapsed);
+        const elapsed = Math.min(now - startTime, DURATION);
+        const sec = elapsed / 1000;
+
+        // La línea de tiempo usa el tiempo real, pero el dibujo se limita
+        // a 24 FPS para reducir la carga gráfica del lienzo 4K.
+        if (lastRenderTime === 0 || now - lastRenderTime >= FRAME_INTERVAL) {
+          renderFrame(elapsed);
+          lastRenderTime = now;
+        }
+
         updateStatusBySec(sec, prefix);
+
         if (elapsed < DURATION) {
           animId = requestAnimationFrame(loop);
         } else {
+          // Asegura que el último fotograma sea exactamente el segundo 25.
           renderFrame(DURATION);
           updateStatusBySec(25, prefix);
+          animId = null;
           if (onComplete) onComplete();
         }
       }
+
       animId = requestAnimationFrame(loop);
     }
 
@@ -1120,3 +1144,7 @@
   </script>
 </body>
 </html>
+
+
+
+
