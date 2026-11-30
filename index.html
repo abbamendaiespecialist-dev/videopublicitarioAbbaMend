@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Pasos 1 a 4 (Pedido + Admin) + Soluciones AbbaMend</title>
+  <title>AbbaMend Promo 4K — Alba y Grano (Estilo Editorial) + Pasos 1–4 + Servicios</title>
   <style>
     body {
       margin: 0;
@@ -350,109 +350,125 @@
       ctx.restore();
     }
 
-    // Pasos 1 a 4 dentro de la pantalla del teléfono
+    // Pasos 1 a 4 con estética editorial cálida inspirada en NelsMari, adaptada a Alba y Grano
     function drawAppScreen(x, y, w, h, sec, step) {
       ctx.save();
 
-      roundRect(x - 24, y - 24, w + 48, h + 48, 56, '#111827', '#38bdf8', 5);
-      roundRect(x - 10, y - 10, w + 20, h + 20, 44, '#030712', '#1e293b', 2);
+      // Bisel del teléfono
+      roundRect(x - 24, y - 24, w + 48, h + 48, 56, '#1c241e', '#a88b5a', 5);
+      roundRect(x - 10, y - 10, w + 20, h + 20, 44, '#0d120e', '#3b3529', 2);
 
       const isAdmin = step === 'admin';
-      roundRect(x, y, w, h, 36, isAdmin ? '#0f172a' : '#faf5ef');
+      const panelGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+      if (isAdmin) {
+        panelGrad.addColorStop(0, '#18221b');
+        panelGrad.addColorStop(1, '#101713');
+      } else {
+        panelGrad.addColorStop(0, '#fbf8f1');
+        panelGrad.addColorStop(0.65, '#f4efe2');
+        panelGrad.addColorStop(1, '#eae2ce');
+      }
+      roundRect(x, y, w, h, 36, panelGrad);
       ctx.clip();
 
-      const notchW = 148;
-      const notchH = 24;
-      roundRect(x + w / 2 - notchW / 2, y + 6, notchW, notchH, 12, '#090d16');
+      // Barra superior estilo editorial (NelsMari) con marca Alba y Grano
+      const topH = Math.round(h * 0.122);
+      roundRect(x, y, w, topH, 0, isAdmin ? '#131d17' : '#f5f2ea', isAdmin ? '#37463a' : '#d8d0bc', 2);
 
-      const topH = Math.round(h * 0.115);
-      roundRect(x, y, w, topH, 0, isAdmin ? '#091a2c' : '#2c1810');
+      // Notch centrado sutil
+      const notchW = 136;
+      const notchH = 20;
+      roundRect(x + w / 2 - notchW / 2, y + 4, notchW, notchH, 10, '#1e261f');
 
-      const rBadge = Math.min(36, Math.round(topH * 0.30));
+      const rBadge = Math.min(34, Math.round(topH * 0.28));
+      const badgeCx = x + 56;
+      const badgeCy = y + topH * 0.62;
       ctx.beginPath();
-      ctx.arc(x + 56, y + topH * 0.58, rBadge, 0, Math.PI * 2);
-      ctx.fillStyle = isAdmin ? '#22d3ee' : '#f59e0b';
+      ctx.arc(badgeCx, badgeCy, rBadge, 0, Math.PI * 2);
+      ctx.fillStyle = isAdmin ? '#a88b5a' : '#263329';
       ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = isAdmin ? '#f0bd48' : '#a88b5a';
+      ctx.stroke();
+
       drawTextBlock(
         isAdmin ? 'ADM' : 'AG',
-        x + 56,
-        y + topH * 0.58 + 9,
+        badgeCx,
+        badgeCy + 8,
         rBadge * 1.9,
         28,
-        '900 22px system-ui',
-        isAdmin ? '#04131a' : '#2c1810',
+        '900 21px system-ui',
+        isAdmin ? '#1e140e' : '#f0bd48',
         'center'
       );
 
       drawTextBlock(
-        isAdmin ? 'PANEL ADMINISTRADOR' : 'ALBA & GRANO',
-        x + 104,
-        y + topH * 0.52,
-        w * 0.54,
+        isAdmin ? 'ALBA Y GRANO · ADMIN' : 'ALBA Y GRANO',
+        x + 102,
+        y + topH * 0.54,
+        w * 0.56,
         32,
-        '900 29px system-ui',
-        '#ffffff',
+        '900 28px Georgia, "Times New Roman", serif',
+        isAdmin ? '#f8f5ec' : '#263329',
         'left'
       );
       drawTextBlock(
-        isAdmin ? 'Gestión del Dueño • Pedidos y Puntos' : 'Menú Digital & Fidelización',
-        x + 104,
-        y + topH * 0.80,
-        w * 0.54,
-        24,
-        '600 20px system-ui',
-        isAdmin ? '#38bdf8' : '#fde68a',
+        isAdmin ? 'Gestión del Dueño · Pedidos y Puntos' : 'Café de especialidad · cocina & puntos',
+        x + 102,
+        y + topH * 0.82,
+        w * 0.56,
+        22,
+        'italic 20px system-ui',
+        isAdmin ? '#e8d7a9' : '#8a7046',
         'left'
       );
 
       const badgeLabel =
-        step === 'menu' ? '● Paso 1' :
-        step === 'loyalty' ? '★ Paso 2' :
-        step === 'order' ? '✓ Paso 3' :
-        '⚙ Paso 4';
+        step === 'menu' ? 'Paso 1 · Carta' :
+        step === 'loyalty' ? 'Paso 2 · Puntos' :
+        step === 'order' ? 'Paso 3 · Pedido' :
+        'Paso 4 · Admin';
 
-      const badgeColor =
-        step === 'menu' ? '#10b981' :
-        step === 'loyalty' ? '#f59e0b' :
-        step === 'order' ? '#22d3ee' :
-        '#38bdf8';
+      const pillBg = isAdmin ? '#a88b5a' : '#e8e1d0';
+      const pillBorder = isAdmin ? '#f0bd48' : '#9a865b';
+      const pillText = isAdmin ? '#1e140e' : '#263329';
 
-      roundRect(x + w - 200, y + topH * 0.34, 174, topH * 0.48, 16, badgeColor);
-      drawTextBlock(
-        badgeLabel,
-        x + w - 113,
-        y + topH * 0.65,
-        154,
-        26,
-        '900 22px system-ui',
-        '#04131a',
-        'center'
-      );
+      roundRect(x + w - 196, y + topH * 0.36, 172, topH * 0.46, 999, pillBg, pillBorder, 2);
+      drawTextBlock(badgeLabel, x + w - 110, y + topH * 0.65, 156, 24, '800 19px system-ui', pillText, 'center');
 
-      const bodyY = y + topH + 20;
-      const bodyH = h - topH - 56;
+      const bodyY = y + topH + 18;
+      const bodyH = h - topH - 52;
 
       if (step === 'menu') {
-        roundRect(x + 22, bodyY, w - 44, bodyH * 0.19, 22, '#f3e7d8', '#e2d0b9', 2);
-        drawTextBlock('PASO 1 • MENÚ DIGITAL INTERACTIVO', x + 42, bodyY + 34, w - 84, 24, '800 18px system-ui', '#7c2d12', 'left');
-        drawTextBlock('El cliente elige y suma puntos', x + 42, bodyY + 74, w - 84, 36, '900 32px system-ui', '#1c1917', 'left');
-        drawTextBlock('Cada producto muestra puntos y precio claro', x + 42, bodyY + bodyH * 0.19 - 16, w - 84, 24, '600 21px system-ui', '#57534e', 'left');
+        // Banner editorial superior tipo hero de NelsMari
+        const heroGrad = ctx.createLinearGradient(x + 22, bodyY, x + w - 22, bodyY + bodyH * 0.21);
+        heroGrad.addColorStop(0, '#18241b');
+        heroGrad.addColorStop(0.65, '#263327');
+        heroGrad.addColorStop(1, '#3b3324');
+        roundRect(x + 22, bodyY, w - 44, bodyH * 0.21, 24, heroGrad, '#a88b5a66', 2);
+
+        roundRect(x + 42, bodyY + 20, 290, 32, 16, '#a88b5a33', '#e8d7a966', 1.5);
+        drawTextBlock('✦ CAFÉ & COCINA ALBA Y GRANO', x + 187, bodyY + 42, 270, 22, '800 15px system-ui', '#e8d7a9', 'center');
+
+        drawTextBlock('Sabores para disfrutar', x + 42, bodyY + 86, w - 100, 34, '900 30px system-ui', '#ffffff', 'left');
+        drawTextBlock('y sumar puntos hoy.', x + 42, bodyY + 122, w - 100, 34, '900 30px system-ui', '#f0bd48', 'left');
+        drawTextBlock('Selecciona y acumula beneficios en cada visita', x + 42, bodyY + bodyH * 0.21 - 14, w - 84, 22, '600 19px system-ui', '#e9d9c8', 'left');
 
         const items = [
-          { name: 'Combo Desayuno Alba', sub: '+20 pts • Tigrillo + Café pasado', price: '$4.50', at: 0.6 },
-          { name: 'Corviche Crocante (2u)', sub: '+15 pts • Con salsa de maní', price: '$3.20', at: 2.0 },
-          { name: 'Cold Brew & Empanada', sub: '+15 pts • Meta para premio', price: '$3.80', at: 3.4 }
+          { name: 'Combo Desayuno Alba', sub: '+20 pts · Tigrillo + Café pasado de origen', price: '$4.50', tag: 'Favorito', at: 0.6 },
+          { name: 'Corviche Crocante (2u)', sub: '+15 pts · Salsa de maní artesanal y hierbas', price: '$3.20', tag: 'De la casa', at: 2.0 },
+          { name: 'Cold Brew & Empanada', sub: '+15 pts · Extracción en frío + masa crujiente', price: '$3.80', tag: 'Temporada', at: 3.4 }
         ];
 
         let total = 0;
         let count = 0;
         let pointsEarned = 0;
-        const listY = bodyY + bodyH * 0.22;
-        const itemH = Math.min(180, (bodyH * 0.58) / 3);
+        const listY = bodyY + bodyH * 0.235;
+        const itemH = Math.min(176, (bodyH * 0.56) / 3);
         let activeTapY = null;
 
         items.forEach((it, idx) => {
-          const iy = listY + idx * (itemH + 15);
+          const iy = listY + idx * (itemH + 14);
           const picked = sec >= it.at;
           const justTapped = sec >= it.at && sec < it.at + 0.55;
           if (justTapped) activeTapY = iy + itemH * 0.52;
@@ -463,160 +479,262 @@
             pointsEarned += idx === 0 ? 20 : 15;
           }
 
-          roundRect(x + 22, iy, w - 44, itemH, 20, picked ? '#ecfdf5' : '#ffffff', picked ? '#10b981' : '#e5d8c8', 3);
-          drawTextBlock(it.name, x + 42, iy + 45, w * 0.66, 32, '800 27px system-ui', '#1c1917', 'left');
-          drawTextBlock(it.sub, x + 42, iy + 79, w * 0.66, 26, '700 21px system-ui', '#7c2d12', 'left');
-          drawTextBlock(it.price, x + 42, iy + itemH - 18, 220, 30, '900 28px system-ui', '#047857', 'left');
+          roundRect(
+            x + 22,
+            iy,
+            w - 44,
+            itemH,
+            22,
+            picked ? '#fffdf8' : '#ffffff',
+            picked ? '#a88b5a' : '#eadfd1',
+            picked ? 3.5 : 2.5
+          );
 
-          roundRect(x + w - 192, iy + itemH * 0.26, 148, itemH * 0.48, 16, picked ? '#10b981' : '#2c1810');
-          drawTextBlock(picked ? '✓ Sumado' : '+ Pedir', x + w - 118, iy + itemH * 0.56, 134, 28, '900 22px system-ui', picked ? '#042316' : '#ffffff', 'center');
+          // Cápsula oscura con ícono dorado estilo NelsMari
+          roundRect(x + 38, iy + 22, 62, 62, 18, '#281c15');
+          drawTextBlock('☕', x + 69, iy + 63, 56, 34, '800 28px system-ui', '#f6c95e', 'center');
+
+          // Tag dorado suave
+          roundRect(x + 114, iy + 18, 128, 24, 12, '#fff0d2');
+          drawTextBlock(it.tag.toUpperCase(), x + 178, iy + 35, 118, 18, '800 13px system-ui', '#986117', 'center');
+
+          drawTextBlock(it.name, x + 114, iy + 66, w * 0.56, 28, '900 24px system-ui', '#2a1d16', 'left');
+          drawTextBlock(it.sub, x + 114, iy + 96, w * 0.56, 22, '600 18px system-ui', '#867468', 'left');
+          drawTextBlock(it.price, x + 114, iy + itemH - 16, 200, 28, '900 25px system-ui', '#242820', 'left');
+
+          roundRect(
+            x + w - 188,
+            iy + itemH * 0.28,
+            144,
+            itemH * 0.44,
+            14,
+            picked ? '#a88b5a' : '#251914'
+          );
+          drawTextBlock(
+            picked ? '✓ Sumado' : '+ Agregar',
+            x + w - 116,
+            iy + itemH * 0.55,
+            130,
+            24,
+            '800 20px system-ui',
+            picked ? '#1e140e' : '#ffffff',
+            'center'
+          );
         });
 
         if (activeTapY !== null) {
           const rippleR = 22 + (((sec - 0.6) % 0.55) / 0.55) * 38;
-          ctx.strokeStyle = 'rgba(6, 182, 212, 0.9)';
+          ctx.strokeStyle = 'rgba(168, 139, 90, 0.9)';
           ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.arc(x + w - 118, activeTapY, rippleR, 0, Math.PI * 2);
+          ctx.arc(x + w - 116, activeTapY, rippleR, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        const barY = y + h - 114;
-        roundRect(x + 22, barY, w - 44, 72, 20, count > 0 ? '#15803d' : '#2c1810');
+        const barY = y + h - 112;
+        roundRect(x + 22, barY, w - 44, 70, 20, '#fff8e8', '#d8c79d', 2.5);
         drawTextBlock(
-          `Seleccionados (${count}) • $${total.toFixed(2)} (+${pointsEarned} pts)`,
-          x + 42, barY + 45, w * 0.74, 30, '800 24px system-ui', '#ffffff', 'left'
+          `Selección (${count}) · ${total > 0 ? `$${total.toFixed(2)}` : '$0.00'} (+${pointsEarned} pts)`,
+          x + 42,
+          barY + 44,
+          w * 0.74,
+          28,
+          '800 22px system-ui',
+          '#263329',
+          'left'
         );
-        drawTextBlock('Listo →', x + w - 120, barY + 45, 102, 30, '900 24px system-ui', '#dcfce7', 'center');
+        roundRect(x + w - 168, barY + 13, 128, 44, 13, '#a88b5a');
+        drawTextBlock('Ver →', x + w - 104, barY + 42, 114, 24, '900 20px system-ui', '#1e140e', 'center');
 
       } else if (step === 'loyalty') {
         const progress = Math.min(1, Math.max(0, (sec - 5.2) / 4.2));
         const visits = Math.min(5, Math.floor(progress * 5) + (sec >= 5.6 ? 1 : 0));
         const unlocked = visits >= 5;
 
-        roundRect(x + 22, bodyY, w - 44, bodyH * 0.48, 24, '#2c1810');
-        drawTextBlock('PASO 2 • SISTEMA DE FIDELIZACIÓN', x + 42, bodyY + 44, w - 84, 28, '800 20px system-ui', '#fbbf24', 'left');
-        drawTextBlock('ALBA & GRANO REWARDS', x + 42, bodyY + 86, w - 84, 38, '900 34px system-ui', '#ffffff', 'left');
+        // Tarjeta estilo Club de Fidelización NelsMari
+        roundRect(x + 22, bodyY, w - 44, bodyH * 0.48, 26, '#fff8e8', '#d8c79d', 3);
+        drawTextBlock('ALBA Y GRANO · CLUB DE PUNTOS', x + 44, bodyY + 44, w - 88, 24, '800 17px system-ui', '#687455', 'left');
+        drawTextBlock('ALBA Y GRANO REWARDS', x + 44, bodyY + 84, w - 88, 36, '900 31px system-ui', '#263329', 'left');
         drawTextBlock(
           unlocked
-            ? '¡META CUMPLIDA! 50/50 PUNTOS'
+            ? '¡META ALCANZADA! 50 / 50 PUNTOS'
             : `Acumulado: ${visits * 10} de 50 puntos`,
-          x + 42, bodyY + 130, w - 84, 30, '800 24px system-ui',
-          unlocked ? '#34d399' : '#fde68a', 'left'
+          x + 44,
+          bodyY + 126,
+          w - 88,
+          28,
+          '800 23px system-ui',
+          unlocked ? '#245b35' : '#8a7046',
+          'left'
         );
 
         const starY = bodyY + bodyH * 0.35;
-        const gap = (w - 130) / 4;
+        const gap = (w - 134) / 4;
         for (let i = 0; i < 5; i++) {
-          const sx = x + 65 + i * gap;
+          const sx = x + 67 + i * gap;
           const active = i < visits;
           ctx.beginPath();
           ctx.arc(sx, starY, 38, 0, Math.PI * 2);
-          ctx.fillStyle = active ? '#f59e0b' : '#44271b';
+          ctx.fillStyle = active ? '#a88b5a' : '#e8e1d0';
           ctx.fill();
-          drawTextBlock(active ? '★' : `${(i + 1) * 10}`, sx, starY + 11, 60, 30, '900 23px system-ui', active ? '#2c1810' : '#d6d3d1', 'center');
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = active ? '#263329' : '#c9bea5';
+          ctx.stroke();
+          drawTextBlock(
+            active ? '★' : `${(i + 1) * 10}`,
+            sx,
+            starY + 10,
+            60,
+            28,
+            '900 22px system-ui',
+            active ? '#1e140e' : '#59634c',
+            'center'
+          );
         }
 
         const rewardY = bodyY + bodyH * 0.52;
         roundRect(
-          x + 22, rewardY, w - 44, bodyH * 0.44, 24,
-          unlocked ? '#ecfdf5' : '#ffffff',
-          unlocked ? '#10b981' : '#e5d8c8',
-          unlocked ? 4 : 3
+          x + 22,
+          rewardY,
+          w - 44,
+          bodyH * 0.44,
+          26,
+          unlocked ? '#e4f0e4' : '#ffffff',
+          unlocked ? '#245b35' : '#eadfd1',
+          unlocked ? 3.5 : 2.5
         );
 
         drawTextBlock(
-          unlocked ? '🎉 PREMIO DESBLOQUEADO' : 'RECOMPENSA POR FIDELIDAD',
-          x + 42, rewardY + 46, w - 84, 28, '900 20px system-ui',
-          unlocked ? '#047857' : '#7c2d12', 'left'
+          unlocked ? '✦ BENEFICIO DESBLOQUEADO' : 'RECOMPENSA POR FIDELIDAD',
+          x + 44,
+          rewardY + 46,
+          w - 88,
+          24,
+          '900 18px system-ui',
+          unlocked ? '#245b35' : '#8a7046',
+          'left'
         );
 
         drawTextBlock(
           unlocked
-            ? '¡Ganaste 1 Café Pasado + Empanada GRATIS!'
+            ? '¡1 Café Pasado + Empanada GRATIS!'
             : 'Gana 1 Café Pasado + Empanada GRATIS',
-          x + 42, rewardY + 96, w - 84, 42, '900 33px system-ui', '#1c1917', 'left'
+          x + 44,
+          rewardY + 94,
+          w - 88,
+          38,
+          '900 30px system-ui',
+          '#263329',
+          'left'
         );
 
         drawTextBlock(
           unlocked
-            ? '✓ Canjeable en tu próxima visita al local'
+            ? '✓ Listo para canjear en tu próxima visita'
             : 'El cliente vuelve para sumar puntos y canjear',
-          x + 42, rewardY + bodyH * 0.44 - 30, w - 84, 28, '700 22px system-ui',
-          unlocked ? '#065f46' : '#57534e', 'left'
+          x + 44,
+          rewardY + bodyH * 0.44 - 28,
+          w - 88,
+          26,
+          '700 21px system-ui',
+          unlocked ? '#245b35' : '#626957',
+          'left'
         );
 
       } else if (step === 'order') {
         const sent = sec >= 12.2;
 
-        roundRect(x + 22, bodyY, w - 44, bodyH * 0.18, 22, '#f3e7d8', '#e2d0b9', 2);
-        drawTextBlock('PASO 3 • EL CLIENTE PIDE POR WHATSAPP', x + 42, bodyY + 34, w - 84, 24, '800 18px system-ui', '#7c2d12', 'left');
-        drawTextBlock('Pedido armado y listo para enviar', x + 42, bodyY + 74, w - 84, 34, '900 31px system-ui', '#1c1917', 'left');
-        drawTextBlock('Llega ordenado con detalle y puntos al negocio', x + 42, bodyY + bodyH * 0.18 - 16, w - 84, 24, '600 21px system-ui', '#57534e', 'left');
+        roundRect(x + 22, bodyY, w - 44, bodyH * 0.18, 24, '#fff8e8', '#d8c79d', 2.5);
+        drawTextBlock('PASO 3 · PEDIDO POR WHATSAPP', x + 44, bodyY + 34, w - 88, 22, '800 17px system-ui', '#8a7046', 'left');
+        drawTextBlock('Pedido listo para enviar', x + 44, bodyY + 72, w - 88, 34, '900 30px system-ui', '#263329', 'left');
+        drawTextBlock('Llega ordenado con detalle y puntos al local', x + 44, bodyY + bodyH * 0.18 - 14, w - 88, 22, '600 19px system-ui', '#626957', 'left');
 
         const summaryY = bodyY + bodyH * 0.21;
         const summaryH = bodyH * 0.56;
-        roundRect(x + 22, summaryY, w - 44, summaryH, 22, '#ffffff', '#e5d8c8', 3);
+        roundRect(x + 22, summaryY, w - 44, summaryH, 24, '#ffffff', '#eadfd1', 3);
 
-        drawTextBlock('RESUMEN DEL PEDIDO', x + 44, summaryY + 44, w - 88, 28, '900 20px system-ui', '#7c2d12', 'left');
-        drawTextBlock('• 1x Combo Desayuno Alba — $4.50 (+20 pts)', x + 44, summaryY + 92, w - 88, 32, '800 24px system-ui', '#1c1917', 'left');
-        drawTextBlock('• 1x Corviche Crocante (2u) — $3.20 (+15 pts)', x + 44, summaryY + 136, w - 88, 32, '800 24px system-ui', '#1c1917', 'left');
-        drawTextBlock('• 1x Cold Brew & Empanada — $3.80 (+15 pts)', x + 44, summaryY + 180, w - 88, 32, '800 24px system-ui', '#1c1917', 'left');
+        drawTextBlock('RESUMEN DE LA ORDEN', x + 44, summaryY + 44, w - 88, 24, '900 18px system-ui', '#8a7046', 'left');
+        drawTextBlock('• 1x Combo Desayuno Alba — $4.50 (+20 pts)', x + 44, summaryY + 90, w - 88, 30, '800 23px system-ui', '#2a1d16', 'left');
+        drawTextBlock('• 1x Corviche Crocante (2u) — $3.20 (+15 pts)', x + 44, summaryY + 134, w - 88, 30, '800 23px system-ui', '#2a1d16', 'left');
+        drawTextBlock('• 1x Cold Brew & Empanada — $3.80 (+15 pts)', x + 44, summaryY + 178, w - 88, 30, '800 23px system-ui', '#2a1d16', 'left');
 
-        roundRect(x + 44, summaryY + summaryH - 112, w - 88, 82, 18, '#ecfdf5', '#10b981', 2);
-        drawTextBlock('Total a pagar: $11.50', x + 64, summaryY + summaryH - 64, 340, 32, '900 28px system-ui', '#047857', 'left');
-        drawTextBlock('+50 pts ganados', x + w - 210, summaryY + summaryH - 64, 150, 32, '900 24px system-ui', '#0f766e', 'right');
+        roundRect(x + 44, summaryY + summaryH - 110, w - 88, 80, 18, '#e4f0e4', '#245b3566', 2);
+        drawTextBlock('Total: $11.50', x + 64, summaryY + summaryH - 63, 300, 30, '900 27px system-ui', '#245b35', 'left');
+        drawTextBlock('+50 pts ganados', x + w - 215, summaryY + summaryH - 63, 155, 30, '900 23px system-ui', '#263329', 'right');
 
-        const barY = y + h - 114;
-        roundRect(x + 22, barY, w - 44, 74, 20, sent ? '#06b6d4' : '#15803d');
+        const barY = y + h - 112;
+        roundRect(
+          x + 22,
+          barY,
+          w - 44,
+          72,
+          20,
+          sent ? '#245b3d' : '#a88b5a',
+          sent ? '#19472f' : '#d8c79d',
+          2
+        );
         drawTextBlock(
           sent
             ? '✓ ¡Pedido enviado por WhatsApp con éxito!'
             : 'Confirmar y pedir por WhatsApp ($11.50)',
-          x + 42, barY + 46, w * 0.74, 30, '900 24px system-ui',
-          sent ? '#04131a' : '#ffffff', 'left'
+          x + 42,
+          barY + 45,
+          w * 0.74,
+          28,
+          '900 22px system-ui',
+          sent ? '#ffffff' : '#1e140e',
+          'left'
         );
-        drawTextBlock(sent ? 'Enviado ✓' : 'Pedir →', x + w - 120, barY + 46, 102, 30, '900 24px system-ui', sent ? '#04131a' : '#dcfce7', 'center');
+        drawTextBlock(
+          sent ? 'Enviado ✓' : 'Pedir →',
+          x + w - 120,
+          barY + 45,
+          102,
+          28,
+          '900 22px system-ui',
+          sent ? '#dcfce7' : '#1e140e',
+          'center'
+        );
 
       } else {
         // PASO 4: Pantalla de ADMINISTRADOR para la gestión del dueño
-        roundRect(x + 22, bodyY, w - 44, bodyH * 0.17, 22, '#112238', '#38bdf844', 2);
-        drawTextBlock('PASO 4 • PANEL DE ADMINISTRADOR', x + 42, bodyY + 32, w - 84, 24, '800 18px system-ui', '#38bdf8', 'left');
-        drawTextBlock('Gestión total del dueño en tiempo real', x + 42, bodyY + 70, w - 84, 32, '900 29px system-ui', '#ffffff', 'left');
-        drawTextBlock('Pedidos, clientes fidelizados, carta y premios', x + 42, bodyY + bodyH * 0.17 - 14, w - 84, 22, '600 20px system-ui', '#94a3b8', 'left');
+        roundRect(x + 22, bodyY, w - 44, bodyH * 0.17, 22, '#222e25', '#a88b5a66', 2);
+        drawTextBlock('PASO 4 · CENTRO DE GESTIÓN DEL DUEÑO', x + 42, bodyY + 32, w - 84, 22, '800 17px system-ui', '#f0bd48', 'left');
+        drawTextBlock('Control de pedidos, puntos y carta', x + 42, bodyY + 70, w - 84, 32, '900 28px system-ui', '#ffffff', 'left');
+        drawTextBlock('Alba y Grano · Administración en tiempo real', x + 42, bodyY + bodyH * 0.17 - 14, w - 84, 22, '600 19px system-ui', '#e8d7a9', 'left');
 
         const kpiY = bodyY + bodyH * 0.195;
         const kpiH = 122;
         const kpiGap = 16;
         const kpiW = (w - 44 - kpiGap) / 2;
 
-        roundRect(x + 22, kpiY, kpiW, kpiH, 18, '#13263f', '#10b98166', 2);
-        drawTextBlock('VENTAS HOY', x + 40, kpiY + 36, kpiW - 36, 24, '800 18px system-ui', '#34d399', 'left');
-        drawTextBlock('$348.50', x + 40, kpiY + 78, kpiW - 36, 36, '900 32px system-ui', '#ffffff', 'left');
-        drawTextBlock('28 pedidos WhatsApp', x + 40, kpiY + 108, kpiW - 36, 22, '600 18px system-ui', '#cbd5e1', 'left');
+        roundRect(x + 22, kpiY, kpiW, kpiH, 20, '#fff8e8', '#d8c79d', 2.5);
+        drawTextBlock('VENTAS HOY', x + 40, kpiY + 36, kpiW - 36, 22, '800 17px system-ui', '#8a7046', 'left');
+        drawTextBlock('$348.50', x + 40, kpiY + 78, kpiW - 36, 34, '900 31px system-ui', '#263329', 'left');
+        drawTextBlock('28 órdenes WhatsApp', x + 40, kpiY + 108, kpiW - 36, 20, '700 17px system-ui', '#59634c', 'left');
 
-        roundRect(x + 22 + kpiW + kpiGap, kpiY, kpiW, kpiH, 18, '#13263f', '#f59e0b66', 2);
-        drawTextBlock('CLIENTES FIELES', x + 40 + kpiW + kpiGap, kpiY + 36, kpiW - 36, 24, '800 18px system-ui', '#fbbf24', 'left');
-        drawTextBlock('142 activos', x + 40 + kpiW + kpiGap, kpiY + 78, kpiW - 36, 36, '900 32px system-ui', '#ffffff', 'left');
-        drawTextBlock('19 premios canjeados', x + 40 + kpiW + kpiGap, kpiY + 108, kpiW - 36, 22, '600 18px system-ui', '#cbd5e1', 'left');
+        roundRect(x + 22 + kpiW + kpiGap, kpiY, kpiW, kpiH, 20, '#fff8e8', '#d8c79d', 2.5);
+        drawTextBlock('CLIENTES FIELES', x + 40 + kpiW + kpiGap, kpiY + 36, kpiW - 36, 22, '800 17px system-ui', '#8a7046', 'left');
+        drawTextBlock('142 activos', x + 40 + kpiW + kpiGap, kpiY + 78, kpiW - 36, 34, '900 31px system-ui', '#263329', 'left');
+        drawTextBlock('19 premios canjeados', x + 40 + kpiW + kpiGap, kpiY + 108, kpiW - 36, 20, '700 17px system-ui', '#59634c', 'left');
 
         const mgmtY = kpiY + kpiH + 18;
         const mgmtRows = [
-          { title: '✓ Pedidos & Cocina', sub: 'Recibe órdenes listas y marca estado de entrega' },
-          { title: '★ Reglas de Puntos y Premios', sub: 'Configura metas (ej. 50 pts = Café + Empanada)' },
-          { title: '✎ Productos, Precios y Stock', sub: 'Actualiza tu menú al instante sin reimprimir cartas' }
+          { title: '✓ Pedidos & Cocina', sub: 'Recibe órdenes listas y confirma preparación' },
+          { title: '★ Reglas de Puntos y Premios', sub: 'Define metas, bonos y canjes del club' },
+          { title: '✎ Carta, Precios y Disponibilidad', sub: 'Actualiza productos o marca agotados al instante' }
         ];
 
         const rowH = Math.min(138, (bodyH * 0.53) / 3);
         mgmtRows.forEach((r, idx) => {
           const ry = mgmtY + idx * (rowH + 12);
-          roundRect(x + 22, ry, w - 44, rowH, 18, '#111c33', '#1e293b', 2);
-          drawTextBlock(r.title, x + 42, ry + 42, w - 84, 30, '900 24px system-ui', '#ffffff', 'left');
-          drawTextBlock(r.sub, x + 42, ry + 78, w - 84, 24, '600 20px system-ui', '#94a3b8', 'left');
+          roundRect(x + 22, ry, w - 44, rowH, 20, '#ffffff', '#eadfd1', 2.5);
+          drawTextBlock(r.title, x + 42, ry + 42, w - 84, 28, '900 23px system-ui', '#2a1d16', 'left');
+          drawTextBlock(r.sub, x + 42, ry + 78, w - 84, 24, '600 19px system-ui', '#77685b', 'left');
         });
       }
 
-      roundRect(x + w / 2 - 90, y + h - 22, 180, 8, 4, '#334155');
+      roundRect(x + w / 2 - 90, y + h - 22, 180, 8, 4, '#a88b5a');
       ctx.restore();
     }
 
@@ -802,7 +920,7 @@
     }
 
     document.getElementById('btnPlay').onclick = () => {
-      statusEl.textContent = 'Reproduciendo Pasos 1–4 + Soluciones AbbaMend (25s)...';
+      statusEl.textContent = 'Reproduciendo Alba y Grano (Estilo NelsMari) · Pasos 1–4 + Servicios (25s)...';
       playAnimation(() => { statusEl.textContent = 'Secuencia de 25s finalizada.'; });
     };
 
@@ -828,7 +946,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'abbamend-promo-4k-pasos1a4-servicios-25s.webm';
+        a.download = 'abbamend-promo-4k-alba-y-grano-25s.webm';
         a.click();
         statusEl.textContent = '¡Video Ultra HD 4K (25s) descargado!';
       };
@@ -846,7 +964,7 @@
       });
     };
 
-    renderFrame(15500);
+    renderFrame(1500);
   </script>
 </body>
 </html>
