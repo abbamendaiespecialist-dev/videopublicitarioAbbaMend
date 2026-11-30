@@ -1,16 +1,9 @@
-
-
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AbbaMend Promo 4K — Optimizado 24 FPS (25s) + Pasos 1–4 + Servicios</title>
+  <title>AbbaMend Promo 4K — Exportación WebM optimizada (25s) + Pasos 1–4 + Servicios</title>
   <style>
     body {
       margin: 0;
@@ -1047,25 +1040,24 @@
       ctx.restore();
     }
 
-    // Renderiza a 24 FPS: evita que el navegador intente redibujar
-    // el lienzo 4K hasta 60 veces por segundo.
+    // La vista previa usa 24 FPS. La grabación puede elegir una tasa
+    // menor y solicitar la captura justo después de dibujar cada fotograma.
     const TARGET_FPS = 24;
-    const FRAME_INTERVAL = 1000 / TARGET_FPS;
 
-    function playAnimation(onComplete, prefix = '') {
+    function playAnimation(onComplete, prefix = '', targetFps = TARGET_FPS, afterRender = null) {
       cancelAnimationFrame(animId);
       startTime = performance.now();
-      let lastRenderTime = 0;
+      let lastRenderTime = -Infinity;
+      const frameInterval = 1000 / targetFps;
 
       function loop(now) {
         const elapsed = Math.min(now - startTime, DURATION);
         const sec = elapsed / 1000;
 
-        // La línea de tiempo usa el tiempo real, pero el dibujo se limita
-        // a 24 FPS para reducir la carga gráfica del lienzo 4K.
-        if (lastRenderTime === 0 || now - lastRenderTime >= FRAME_INTERVAL) {
+        if (lastRenderTime === -Infinity || now - lastRenderTime >= frameInterval) {
           renderFrame(elapsed);
           lastRenderTime = now;
+          if (afterRender) afterRender();
         }
 
         updateStatusBySec(sec, prefix);
@@ -1073,8 +1065,8 @@
         if (elapsed < DURATION) {
           animId = requestAnimationFrame(loop);
         } else {
-          // Asegura que el último fotograma sea exactamente el segundo 25.
           renderFrame(DURATION);
+          if (afterRender) afterRender();
           updateStatusBySec(25, prefix);
           animId = null;
           if (onComplete) onComplete();
@@ -1092,7 +1084,31 @@
       if (isRecording) return;
       isRecording = true;
 
-      const stream = canvas.captureStream(24);
+      // 15 FPS reduce la carga de codificación del video vertical 4K.
+      // En navegadores compatibles, requestFrame captura únicamente
+      // después de que renderFrame haya terminado de dibujar.
+      const RECORD_FPS = 15;
+      let stream;
+      let videoTrack;
+      let manualCapture = false;
+
+      try {
+        stream = canvas.captureStream(0);
+        videoTrack = stream.getVideoTracks()[0];
+        manualCapture = !!(videoTrack && typeof videoTrack.requestFrame === 'function');
+
+        // Compatibilidad: si no existe captura manual, usar captura automática.
+        if (!manualCapture) {
+          stream.getTracks().forEach(track => track.stop());
+          stream = canvas.captureStream(RECORD_FPS);
+          videoTrack = stream.getVideoTracks()[0];
+        }
+      } catch (err) {
+        isRecording = false;
+        statusEl.textContent = 'No se pudo iniciar la captura de video en este navegador.';
+        return;
+      }
+
       const candidateTypes = [
         'video/webm;codecs=vp9',
         'video/webm;codecs=vp8',
@@ -1103,10 +1119,17 @@
       let recorder;
       try {
         recorder = chosenType
-          ? new MediaRecorder(stream, { mimeType: chosenType, videoBitsPerSecond: 18000000 })
-          : new MediaRecorder(stream);
+          ? new MediaRecorder(stream, { mimeType: chosenType, videoBitsPerSecond: 10000000 })
+          : new MediaRecorder(stream, { videoBitsPerSecond: 10000000 });
       } catch (err) {
-        recorder = new MediaRecorder(stream);
+        try {
+          recorder = new MediaRecorder(stream);
+        } catch (fallbackError) {
+          stream.getTracks().forEach(track => track.stop());
+          isRecording = false;
+          statusEl.textContent = 'El navegador no pudo crear el archivo WebM.';
+          return;
+        }
       }
 
       const chunks = [];
@@ -1115,8 +1138,21 @@
         if (e.data && e.data.size > 0) chunks.push(e.data);
       };
 
+      recorder.onerror = () => {
+        isRecording = false;
+        stream.getTracks().forEach(track => track.stop());
+        statusEl.textContent = 'Ocurrió un error durante la grabación WebM.';
+      };
+
       recorder.onstop = () => {
         isRecording = false;
+        stream.getTracks().forEach(track => track.stop());
+
+        if (!chunks.length) {
+          statusEl.textContent = 'La grabación terminó sin datos. Intenta nuevamente en Chrome.';
+          return;
+        }
+
         const blob = new Blob(chunks, { type: recorder.mimeType || 'video/webm' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -1125,19 +1161,25 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        statusEl.textContent = '¡Video Ultra HD 4K (25.0s) descargado completo!';
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        statusEl.textContent = '¡Video 4K de 25 segundos exportado en WebM!';
       };
 
-      recorder.start(250);
+      recorder.start(1000);
+
       playAnimation(() => {
-        renderFrame(DURATION);
+        // Captura un último fotograma exacto al segundo 25 y da tiempo
+        // al codificador para vaciar los datos antes de detenerse.
         setTimeout(() => {
           if (recorder && recorder.state === 'recording') {
             recorder.stop();
           }
-        }, 350);
-      }, 'Grabando 4K · ');
+        }, 700);
+      }, 'Grabando 4K · ', RECORD_FPS, () => {
+        if (manualCapture && videoTrack && videoTrack.readyState === 'live') {
+          videoTrack.requestFrame();
+        }
+      });
     };
 
     renderFrame(1500);
